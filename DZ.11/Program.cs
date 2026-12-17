@@ -1,15 +1,16 @@
 ﻿using System;
 
 // Пользовательский атрибут
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
-class DeveloperInfoAttribute : Attribute
+[AttributeUsage(AttributeTargets.Class)]
+class BuildingDeveloperAttribute : Attribute
 {
     private string developer;
-    private string date = "";
+    private string organization;
 
-    public DeveloperInfoAttribute(string developer)
+    public BuildingDeveloperAttribute(string developer, string organization)
     {
         this.developer = developer;
+        this.organization = organization;
     }
 
     public string Developer
@@ -17,151 +18,71 @@ class DeveloperInfoAttribute : Attribute
         get { return developer; }
     }
 
-    public string Date
+    public string Organization
     {
-        get { return date; }
-        set { date = value; }
+        get { return organization; }
     }
 }
 
-// Применяем атрибут к классу рациональных чисел
-[DeveloperInfo("Евген", Date = "11.12.2026")]
-class Rational
+// Применяем атрибут к классу Building
+[BuildingDeveloper("Евген", "КФУ")]
+class Building
 {
-    private readonly long numerator;
-    private readonly long denominator;
+    private static int nextNumber = 1;
 
-    public Rational(long numerator, long denominator)
+    private int number;
+    private double height;
+    private int floors;
+    private int apartments;
+    private int entrances;
+
+    public Building()
     {
-        if (denominator == 0)
-            throw new DivideByZeroException();
-
-        long a = Math.Abs(numerator);
-        long b = Math.Abs(denominator);
-
-        // Сокращение дроби
-        while (b != 0)
-        {
-            long remainder = a % b;
-            a = b;
-            b = remainder;
-        }
-
-        this.numerator = numerator / a;
-        this.denominator = denominator / a;
-
-        if (this.denominator < 0)
-        {
-            this.numerator = -this.numerator;
-            this.denominator = -this.denominator;
-        }
+        number = nextNumber++;
     }
 
-    public static Rational operator +(Rational a, Rational b)
+    public int Number
     {
-        return new Rational(
-            a.numerator * b.denominator + b.numerator * a.denominator,
-            a.denominator * b.denominator);
+        get { return number; }
     }
 
-    public static Rational operator -(Rational a, Rational b)
+    public double Height
     {
-        return new Rational(
-            a.numerator * b.denominator - b.numerator * a.denominator,
-            a.denominator * b.denominator);
+        get { return height; }
+        set { height = value; }
     }
 
-    public static Rational operator *(Rational a, Rational b)
+    public int Floors
     {
-        return new Rational(
-            a.numerator * b.numerator,
-            a.denominator * b.denominator);
+        get { return floors; }
+        set { floors = value; }
     }
 
-    public static Rational operator /(Rational a, Rational b)
+    public int Apartments
     {
-        return new Rational(
-            a.numerator * b.denominator,
-            a.denominator * b.numerator);
+        get { return apartments; }
+        set { apartments = value; }
     }
 
-    public static Rational operator %(Rational a, Rational b)
+    public int Entrances
     {
-        long quotient = (a.numerator * b.denominator) /
-                        (a.denominator * b.numerator);
-
-        return a - b * new Rational(quotient, 1);
+        get { return entrances; }
+        set { entrances = value; }
     }
 
-    public static Rational operator ++(Rational a)
+    public double GetFloorHeight()
     {
-        return new Rational(a.numerator + a.denominator, a.denominator);
+        return height / floors;
     }
 
-    public static Rational operator --(Rational a)
+    public int GetApartmentsPerEntrance()
     {
-        return new Rational(a.numerator - a.denominator, a.denominator);
+        return apartments / entrances;
     }
 
-    public static bool operator ==(Rational? a, Rational? b)
+    public int GetApartmentsPerFloor()
     {
-        if (a is null || b is null)
-            return a is null && b is null;
-
-        return a.numerator == b.numerator &&
-               a.denominator == b.denominator;
-    }
-
-    public static bool operator !=(Rational? a, Rational? b)
-    {
-        return !(a == b);
-    }
-
-    public static bool operator >(Rational a, Rational b)
-    {
-        return a.numerator * b.denominator >
-               b.numerator * a.denominator;
-    }
-
-    public static bool operator <(Rational a, Rational b)
-    {
-        return a.numerator * b.denominator <
-               b.numerator * a.denominator;
-    }
-
-    public static bool operator >=(Rational a, Rational b)
-    {
-        return !(a < b);
-    }
-
-    public static bool operator <=(Rational a, Rational b)
-    {
-        return !(a > b);
-    }
-
-    public static explicit operator int(Rational a)
-    {
-        return (int)(a.numerator / a.denominator);
-    }
-
-    public static explicit operator float(Rational a)
-    {
-        return (float)a.numerator / a.denominator;
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return obj is Rational r && this == r;
-    }
-
-    public override int GetHashCode()
-    {
-        return numerator.GetHashCode() ^ denominator.GetHashCode();
-    }
-
-    public override string ToString()
-    {
-        return $"{numerator}/{denominator}";
+        return apartments / floors;
     }
 }
 
@@ -169,16 +90,16 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Упражнение 14.2. Пользовательский атрибут");
+        Console.WriteLine("Домашнее задание 14.1. Атрибут разработчика здания");
 
-        // Получаем атрибуты класса Rational
-        object[] attributes = typeof(Rational).GetCustomAttributes(
-            typeof(DeveloperInfoAttribute), false);
+        // Получаем атрибуты класса Building
+        object[] attributes = typeof(Building).GetCustomAttributes(
+            typeof(BuildingDeveloperAttribute), false);
 
-        foreach (DeveloperInfoAttribute attribute in attributes)
+        foreach (BuildingDeveloperAttribute attribute in attributes)
         {
             Console.WriteLine($"Разработчик: {attribute.Developer}");
-            Console.WriteLine($"Дата разработки: {attribute.Date}");
+            Console.WriteLine($"Организация: {attribute.Organization}");
         }
     }
 }
