@@ -1,91 +1,120 @@
-﻿using System;
+﻿#define DEBUG_ACCOUNT
 
-class Building
+using System;
+using System.Collections;
+using System.Diagnostics;
+
+enum AccountType
 {
-    private static int nextNumber = 1;
+    Current,
+    Savings
+}
 
-    private int number;
-    private double height;
-    private int floors;
-    private int apartments;
-    private int entrances;
+class BankTransaction
+{
+    private DateTime date;
+    private decimal amount;
 
-    public Building()
+    public BankTransaction(decimal amount)
     {
-        number = nextNumber++;
+        date = DateTime.Now;
+        this.amount = amount;
     }
 
-    public int Number
+    public DateTime Date
     {
-        get { return number; }
+        get { return date; }
     }
 
-    public double Height
+    public decimal Amount
     {
-        get { return height; }
-        set { height = value; }
-    }
-
-    public int Floors
-    {
-        get { return floors; }
-        set { floors = value; }
-    }
-
-    public int Apartments
-    {
-        get { return apartments; }
-        set { apartments = value; }
-    }
-
-    public int Entrances
-    {
-        get { return entrances; }
-        set { entrances = value; }
-    }
-
-    public double GetFloorHeight()
-    {
-        return height / floors;
-    }
-
-    public int GetApartmentsPerEntrance()
-    {
-        return apartments / entrances;
-    }
-
-    public int GetApartmentsPerFloor()
-    {
-        return apartments / floors;
+        get { return amount; }
     }
 }
 
-class Buildings
+class BankAccount
 {
-    private Building[] buildings = new Building[10];
+    private static int nextNumber = 1;
 
-    public Buildings()
+    private int accountNumber;
+    private decimal balance;
+    private AccountType type;
+    private string holder = "";
+
+    private Queue transactions = new Queue();
+
+    public BankAccount(decimal balance, AccountType type)
     {
-        // Создаем 10 зданий
-        for (int i = 0; i < buildings.Length; i++)
-        {
-            buildings[i] = new Building();
-        }
+        accountNumber = nextNumber++;
+        this.balance = balance;
+        this.type = type;
     }
 
-    // Индексатор для поиска здания по его номеру
-    public Building this[int number]
+    public int AccountNumber
+    {
+        get { return accountNumber; }
+    }
+
+    public AccountType Type
+    {
+        get { return type; }
+    }
+
+    public string Holder
+    {
+        get { return holder; }
+        set { holder = value; }
+    }
+
+    public BankTransaction this[int index]
     {
         get
         {
-            foreach (Building building in buildings)
-            {
-                if (building.Number == number)
-                    return building;
-            }
-
-            throw new IndexOutOfRangeException("Здание не найдено");
+            return (BankTransaction)transactions.ToArray()[index];
         }
+    }
+
+    public decimal GetBalance()
+    {
+        return balance;
+    }
+
+    public bool Deposit(decimal amount)
+    {
+        if (amount <= 0)
+            return false;
+
+        balance += amount;
+        transactions.Enqueue(new BankTransaction(amount));
+        return true;
+    }
+
+    public bool Withdraw(decimal amount)
+    {
+        if (amount <= 0 || amount > balance)
+            return false;
+
+        balance -= amount;
+        transactions.Enqueue(new BankTransaction(-amount));
+        return true;
+    }
+
+    public void PrintTransactions()
+    {
+        foreach (BankTransaction transaction in transactions)
+        {
+            Console.WriteLine($"{transaction.Date}: {transaction.Amount}");
+        }
+    }
+
+    // Метод вызывается только при наличии DEBUG_ACCOUNT
+    [Conditional("DEBUG_ACCOUNT")]
+    public void DumpToScreen()
+    {
+        Console.WriteLine($"Номер счета: {AccountNumber}");
+        Console.WriteLine($"Тип счета: {Type}");
+        Console.WriteLine($"Держатель счета: {Holder}");
+        Console.WriteLine($"Баланс: {balance}");
     }
 }
 
@@ -93,21 +122,11 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Домашнее задание 13.2. Индексатор зданий");
+        Console.WriteLine("Упражнение 14.1. Условный атрибут");
 
-        Buildings buildings = new Buildings();
+        BankAccount account = new BankAccount(1000, AccountType.Current);
+        account.Holder = "Евген";
 
-        buildings[3].Height = 30;
-        buildings[3].Floors = 10;
-        buildings[3].Apartments = 80;
-        buildings[3].Entrances = 2;
-
-        Building building = buildings[3];
-
-        Console.WriteLine($"Номер здания: {building.Number}");
-        Console.WriteLine($"Высота здания: {building.Height}");
-        Console.WriteLine($"Количество этажей: {building.Floors}");
-        Console.WriteLine($"Количество квартир: {building.Apartments}");
-        Console.WriteLine($"Количество подъездов: {building.Entrances}");
+        account.DumpToScreen();
     }
 }
