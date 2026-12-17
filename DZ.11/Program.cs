@@ -15,7 +15,6 @@ class Building
         number = nextNumber++;
     }
 
-    // Уникальный номер только для чтения
     public int Number
     {
         get { return number; }
@@ -45,22 +44,48 @@ class Building
         set { entrances = value; }
     }
 
-    // Вычисление высоты этажа
     public double GetFloorHeight()
     {
         return height / floors;
     }
 
-    // Количество квартир в подъезде
     public int GetApartmentsPerEntrance()
     {
         return apartments / entrances;
     }
 
-    // Количество квартир на этаже здания
     public int GetApartmentsPerFloor()
     {
         return apartments / floors;
+    }
+}
+
+class Buildings
+{
+    private Building[] buildings = new Building[10];
+
+    public Buildings()
+    {
+        // Создаем 10 зданий
+        for (int i = 0; i < buildings.Length; i++)
+        {
+            buildings[i] = new Building();
+        }
+    }
+
+    // Индексатор для поиска здания по его номеру
+    public Building this[int number]
+    {
+        get
+        {
+            foreach (Building building in buildings)
+            {
+                if (building.Number == number)
+                    return building;
+            }
+
+            throw new IndexOutOfRangeException("Здание не найдено");
+        }
     }
 }
 
@@ -68,23 +93,21 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Домашнее задание 13.1. Свойства класса Building");
+        Console.WriteLine("Домашнее задание 13.2. Индексатор зданий");
 
-        Building building = new Building();
+        Buildings buildings = new Buildings();
 
-        building.Height = 30;
-        building.Floors = 10;
-        building.Apartments = 80;
-        building.Entrances = 2;
+        buildings[3].Height = 30;
+        buildings[3].Floors = 10;
+        buildings[3].Apartments = 80;
+        buildings[3].Entrances = 2;
+
+        Building building = buildings[3];
 
         Console.WriteLine($"Номер здания: {building.Number}");
         Console.WriteLine($"Высота здания: {building.Height}");
         Console.WriteLine($"Количество этажей: {building.Floors}");
         Console.WriteLine($"Количество квартир: {building.Apartments}");
         Console.WriteLine($"Количество подъездов: {building.Entrances}");
-
-        Console.WriteLine($"Высота этажа: {building.GetFloorHeight()}");
-        Console.WriteLine($"Квартир в подъезде: {building.GetApartmentsPerEntrance()}");
-        Console.WriteLine($"Квартир на этаже: {building.GetApartmentsPerFloor()}");
     }
 }
