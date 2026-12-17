@@ -1,108 +1,66 @@
 ﻿using System;
-using System.Collections;
 
-enum AccountType
-{
-    Current,
-    Savings
-}
-
-class BankTransaction
-{
-    private DateTime date;
-    private decimal amount;
-
-    public BankTransaction(decimal amount)
-    {
-        date = DateTime.Now;
-        this.amount = amount;
-    }
-
-    public DateTime Date
-    {
-        get { return date; }
-    }
-
-    public decimal Amount
-    {
-        get { return amount; }
-    }
-}
-
-class BankAccount
+class Building
 {
     private static int nextNumber = 1;
 
-    private int accountNumber;
-    private decimal balance;
-    private AccountType type;
-    private string holder = "";
+    private int number;
+    private double height;
+    private int floors;
+    private int apartments;
+    private int entrances;
 
-    private Queue transactions = new Queue();
-
-    public BankAccount(decimal balance, AccountType type)
+    public Building()
     {
-        accountNumber = nextNumber++;
-        this.balance = balance;
-        this.type = type;
+        number = nextNumber++;
     }
 
-    public int AccountNumber
+    // Уникальный номер только для чтения
+    public int Number
     {
-        get { return accountNumber; }
+        get { return number; }
     }
 
-    public AccountType Type
+    public double Height
     {
-        get { return type; }
+        get { return height; }
+        set { height = value; }
     }
 
-    public string Holder
+    public int Floors
     {
-        get { return holder; }
-        set { holder = value; }
+        get { return floors; }
+        set { floors = value; }
     }
 
-    // Индексатор для получения банковской операции
-    public BankTransaction this[int index]
+    public int Apartments
     {
-        get
-        {
-            return (BankTransaction)transactions.ToArray()[index];
-        }
+        get { return apartments; }
+        set { apartments = value; }
     }
 
-    public decimal GetBalance()
+    public int Entrances
     {
-        return balance;
+        get { return entrances; }
+        set { entrances = value; }
     }
 
-    public bool Deposit(decimal amount)
+    // Вычисление высоты этажа
+    public double GetFloorHeight()
     {
-        if (amount <= 0)
-            return false;
-
-        balance += amount;
-        transactions.Enqueue(new BankTransaction(amount));
-        return true;
+        return height / floors;
     }
 
-    public bool Withdraw(decimal amount)
+    // Количество квартир в подъезде
+    public int GetApartmentsPerEntrance()
     {
-        if (amount <= 0 || amount > balance)
-            return false;
-
-        balance -= amount;
-        transactions.Enqueue(new BankTransaction(-amount));
-        return true;
+        return apartments / entrances;
     }
 
-    public void PrintTransactions()
+    // Количество квартир на этаже здания
+    public int GetApartmentsPerFloor()
     {
-        foreach (BankTransaction transaction in transactions)
-        {
-            Console.WriteLine($"{transaction.Date}: {transaction.Amount}");
-        }
+        return apartments / floors;
     }
 }
 
@@ -110,17 +68,23 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Упражнение 13.2. Индексатор банковских операций");
+        Console.WriteLine("Домашнее задание 13.1. Свойства класса Building");
 
-        BankAccount account = new BankAccount(1000, AccountType.Current);
+        Building building = new Building();
 
-        account.Deposit(500);
-        account.Withdraw(200);
+        building.Height = 30;
+        building.Floors = 10;
+        building.Apartments = 80;
+        building.Entrances = 2;
 
-        BankTransaction t1 = account[0];
-        BankTransaction t2 = account[1];
+        Console.WriteLine($"Номер здания: {building.Number}");
+        Console.WriteLine($"Высота здания: {building.Height}");
+        Console.WriteLine($"Количество этажей: {building.Floors}");
+        Console.WriteLine($"Количество квартир: {building.Apartments}");
+        Console.WriteLine($"Количество подъездов: {building.Entrances}");
 
-        Console.WriteLine($"Первая операция: {t1.Date}, {t1.Amount}");
-        Console.WriteLine($"Вторая операция: {t2.Date}, {t2.Amount}");
+        Console.WriteLine($"Высота этажа: {building.GetFloorHeight()}");
+        Console.WriteLine($"Квартир в подъезде: {building.GetApartmentsPerEntrance()}");
+        Console.WriteLine($"Квартир на этаже: {building.GetApartmentsPerFloor()}");
     }
 }
