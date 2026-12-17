@@ -1,120 +1,167 @@
-﻿#define DEBUG_ACCOUNT
+﻿using System;
 
-using System;
-using System.Collections;
-using System.Diagnostics;
-
-enum AccountType
+// Пользовательский атрибут
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+class DeveloperInfoAttribute : Attribute
 {
-    Current,
-    Savings
-}
+    private string developer;
+    private string date = "";
 
-class BankTransaction
-{
-    private DateTime date;
-    private decimal amount;
-
-    public BankTransaction(decimal amount)
+    public DeveloperInfoAttribute(string developer)
     {
-        date = DateTime.Now;
-        this.amount = amount;
+        this.developer = developer;
     }
 
-    public DateTime Date
+    public string Developer
+    {
+        get { return developer; }
+    }
+
+    public string Date
     {
         get { return date; }
-    }
-
-    public decimal Amount
-    {
-        get { return amount; }
+        set { date = value; }
     }
 }
 
-class BankAccount
+// Применяем атрибут к классу рациональных чисел
+[DeveloperInfo("Евген", Date = "11.12.2026")]
+class Rational
 {
-    private static int nextNumber = 1;
+    private readonly long numerator;
+    private readonly long denominator;
 
-    private int accountNumber;
-    private decimal balance;
-    private AccountType type;
-    private string holder = "";
-
-    private Queue transactions = new Queue();
-
-    public BankAccount(decimal balance, AccountType type)
+    public Rational(long numerator, long denominator)
     {
-        accountNumber = nextNumber++;
-        this.balance = balance;
-        this.type = type;
-    }
+        if (denominator == 0)
+            throw new DivideByZeroException();
 
-    public int AccountNumber
-    {
-        get { return accountNumber; }
-    }
+        long a = Math.Abs(numerator);
+        long b = Math.Abs(denominator);
 
-    public AccountType Type
-    {
-        get { return type; }
-    }
-
-    public string Holder
-    {
-        get { return holder; }
-        set { holder = value; }
-    }
-
-    public BankTransaction this[int index]
-    {
-        get
+        // Сокращение дроби
+        while (b != 0)
         {
-            return (BankTransaction)transactions.ToArray()[index];
+            long remainder = a % b;
+            a = b;
+            b = remainder;
+        }
+
+        this.numerator = numerator / a;
+        this.denominator = denominator / a;
+
+        if (this.denominator < 0)
+        {
+            this.numerator = -this.numerator;
+            this.denominator = -this.denominator;
         }
     }
 
-    public decimal GetBalance()
+    public static Rational operator +(Rational a, Rational b)
     {
-        return balance;
+        return new Rational(
+            a.numerator * b.denominator + b.numerator * a.denominator,
+            a.denominator * b.denominator);
     }
 
-    public bool Deposit(decimal amount)
+    public static Rational operator -(Rational a, Rational b)
     {
-        if (amount <= 0)
-            return false;
-
-        balance += amount;
-        transactions.Enqueue(new BankTransaction(amount));
-        return true;
+        return new Rational(
+            a.numerator * b.denominator - b.numerator * a.denominator,
+            a.denominator * b.denominator);
     }
 
-    public bool Withdraw(decimal amount)
+    public static Rational operator *(Rational a, Rational b)
     {
-        if (amount <= 0 || amount > balance)
-            return false;
-
-        balance -= amount;
-        transactions.Enqueue(new BankTransaction(-amount));
-        return true;
+        return new Rational(
+            a.numerator * b.numerator,
+            a.denominator * b.denominator);
     }
 
-    public void PrintTransactions()
+    public static Rational operator /(Rational a, Rational b)
     {
-        foreach (BankTransaction transaction in transactions)
-        {
-            Console.WriteLine($"{transaction.Date}: {transaction.Amount}");
-        }
+        return new Rational(
+            a.numerator * b.denominator,
+            a.denominator * b.numerator);
     }
 
-    // Метод вызывается только при наличии DEBUG_ACCOUNT
-    [Conditional("DEBUG_ACCOUNT")]
-    public void DumpToScreen()
+    public static Rational operator %(Rational a, Rational b)
     {
-        Console.WriteLine($"Номер счета: {AccountNumber}");
-        Console.WriteLine($"Тип счета: {Type}");
-        Console.WriteLine($"Держатель счета: {Holder}");
-        Console.WriteLine($"Баланс: {balance}");
+        long quotient = (a.numerator * b.denominator) /
+                        (a.denominator * b.numerator);
+
+        return a - b * new Rational(quotient, 1);
+    }
+
+    public static Rational operator ++(Rational a)
+    {
+        return new Rational(a.numerator + a.denominator, a.denominator);
+    }
+
+    public static Rational operator --(Rational a)
+    {
+        return new Rational(a.numerator - a.denominator, a.denominator);
+    }
+
+    public static bool operator ==(Rational? a, Rational? b)
+    {
+        if (a is null || b is null)
+            return a is null && b is null;
+
+        return a.numerator == b.numerator &&
+               a.denominator == b.denominator;
+    }
+
+    public static bool operator !=(Rational? a, Rational? b)
+    {
+        return !(a == b);
+    }
+
+    public static bool operator >(Rational a, Rational b)
+    {
+        return a.numerator * b.denominator >
+               b.numerator * a.denominator;
+    }
+
+    public static bool operator <(Rational a, Rational b)
+    {
+        return a.numerator * b.denominator <
+               b.numerator * a.denominator;
+    }
+
+    public static bool operator >=(Rational a, Rational b)
+    {
+        return !(a < b);
+    }
+
+    public static bool operator <=(Rational a, Rational b)
+    {
+        return !(a > b);
+    }
+
+    public static explicit operator int(Rational a)
+    {
+        return (int)(a.numerator / a.denominator);
+    }
+
+    public static explicit operator float(Rational a)
+    {
+        return (float)a.numerator / a.denominator;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is Rational r && this == r;
+    }
+
+    public override int GetHashCode()
+    {
+        return numerator.GetHashCode() ^ denominator.GetHashCode();
+    }
+
+    public override string ToString()
+    {
+        return $"{numerator}/{denominator}";
     }
 }
 
@@ -122,11 +169,16 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Упражнение 14.1. Условный атрибут");
+        Console.WriteLine("Упражнение 14.2. Пользовательский атрибут");
 
-        BankAccount account = new BankAccount(1000, AccountType.Current);
-        account.Holder = "Евген";
+        // Получаем атрибуты класса Rational
+        object[] attributes = typeof(Rational).GetCustomAttributes(
+            typeof(DeveloperInfoAttribute), false);
 
-        account.DumpToScreen();
+        foreach (DeveloperInfoAttribute attribute in attributes)
+        {
+            Console.WriteLine($"Разработчик: {attribute.Developer}");
+            Console.WriteLine($"Дата разработки: {attribute.Date}");
+        }
     }
 }
