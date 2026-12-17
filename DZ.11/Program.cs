@@ -18,7 +18,6 @@ class BankTransaction
         this.amount = amount;
     }
 
-    // Свойства только для чтения
     public DateTime Date
     {
         get { return date; }
@@ -48,23 +47,29 @@ class BankAccount
         this.type = type;
     }
 
-    // Свойство только для чтения
     public int AccountNumber
     {
         get { return accountNumber; }
     }
 
-    // Свойство только для чтения
     public AccountType Type
     {
         get { return type; }
     }
 
-    // Свойство для чтения и записи
     public string Holder
     {
         get { return holder; }
         set { holder = value; }
+    }
+
+    // Индексатор для получения банковской операции
+    public BankTransaction this[int index]
+    {
+        get
+        {
+            return (BankTransaction)transactions.ToArray()[index];
+        }
     }
 
     public decimal GetBalance()
@@ -105,22 +110,17 @@ class Program
 {
     static void Main()
     {
-        Console.WriteLine("Упражнение 13.1. Свойства банковского счета");
+        Console.WriteLine("Упражнение 13.2. Индексатор банковских операций");
 
         BankAccount account = new BankAccount(1000, AccountType.Current);
-
-        account.Holder = "Евген";
-
-        Console.WriteLine($"Номер счета: {account.AccountNumber}");
-        Console.WriteLine($"Тип счета: {account.Type}");
-        Console.WriteLine($"Держатель счета: {account.Holder}");
 
         account.Deposit(500);
         account.Withdraw(200);
 
-        Console.WriteLine($"Баланс: {account.GetBalance()}");
+        BankTransaction t1 = account[0];
+        BankTransaction t2 = account[1];
 
-        Console.WriteLine("История операций:");
-        account.PrintTransactions();
+        Console.WriteLine($"Первая операция: {t1.Date}, {t1.Amount}");
+        Console.WriteLine($"Вторая операция: {t2.Date}, {t2.Amount}");
     }
 }
