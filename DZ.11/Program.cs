@@ -74,6 +74,13 @@ class BankAccount
             return (BankTransaction)transactions.ToArray()[index];
         }
     }
+    //transactions.ToArray() — преобразует очередь в массив типа object[], поскольку наша очередь необобщённая.
+    // 
+    // [index] — получает элемент полученного массива по указанному индексу.
+    // 
+    //(BankTransaction) — явно преобразует полученный object в тип BankTransaction.
+    // 
+    //return — возвращает полученный объект.
 
     public decimal GetBalance()
     {
